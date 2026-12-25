@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1b5e4a" />
+  <meta name="description" content="تطبيق المصحف الشريف - عرض صفحتين متقابلتين أو صفحة واحدة قابلة للسحب مع التفسير الميسر والتلاوة الصوتية" />
+  <title>المصحف الشريف</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-right">
+      <button id="menuToggleBtn" class="icon-btn mobile-only" aria-label="قائمة السور" title="قائمة السور">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+      <div class="brand" id="brandBtn" title="العودة إلى الصفحة الأولى">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5z" />
+            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5z" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>المصحف الشريف</h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="continueReadBtn" class="chip-btn hidden" title="متابعة القراءة من آخر موضع">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+        <span id="continueReadLabel">متابعة القراءة</span>
+      </button>
+
+      <button id="viewModeToggleBtn" class="chip-btn view-mode-btn desktop-only" aria-label="تبديل وضع العرض" title="التبديل بين صفحتين متقابلتين وصفحة واحدة">
+        <span id="viewModeIcon" aria-hidden="true"></span>
+        <span id="viewModeLabel">صفحة واحدة</span>
+      </button>
+
+      <button id="searchModalBtn" class="icon-btn" aria-label="البحث في القرآن" title="البحث في القرآن">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </button>
+
+      <button id="bookmarksModalBtn" class="icon-btn badge-btn" aria-label="العلامات المرجعية" title="العلامات المرجعية">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+        <span id="bookmarkCountBadge" class="badge hidden">0</span>
+      </button>
+
+      <div class="font-controls" role="group" aria-label="حجم الخط">
+        <button id="fontDecreaseBtn" class="icon-btn sm" aria-label="تصغير الخط" title="تصغير الخط">أ-</button>
+        <button id="fontIncreaseBtn" class="icon-btn sm" aria-label="تكبير الخط" title="تكبير الخط">أ+</button>
+      </div>
+
+      <button id="themeToggleBtn" class="icon-btn" aria-label="تغيير المظهر" title="تغيير المظهر (فاتح / دافئ / ليلي)">
+        <span id="themeIcon"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="app-layout">
+    <!-- Sidebar Backdrop (mobile) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="فهرس السور">
+      <div class="sidebar-header">
+        <div class="sidebar-title-row">
+          <h2>الفهرس</h2>
+          <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="إغلاق القائمة">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="sidebar-tabs" role="tablist" aria-label="تبويبات الفهرس">
+          <button id="tabSurahsBtn" class="sidebar-tab-btn active" type="button" role="tab" aria-selected="true">السور</button>
+          <button id="tabJuzBtn" class="sidebar-tab-btn" type="button" role="tab" aria-selected="false">الأجزاء والأحزاب</button>
+        </div>
+        <div id="sidebarSearchWrap" class="sidebar-search">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="surahFilterInput" type="search" placeholder="ابحث عن سورة أو رقمها..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="surahList" class="surah-list" role="list">
+        <div class="sidebar-loading">جارٍ تحميل السور...</div>
+      </div>
+      <div id="juzList" class="juz-list hidden" role="list">
+        <div class="sidebar-loading">جارٍ تحميل الأجزاء والأحزاب...</div>
+      </div>
+    </aside>
+
+    <!-- Mushaf Stage -->
+    <main id="mainContent" class="main-content mushaf-main">
+      <!-- Compact Mushaf Toolbar -->
+      <div class="mushaf-toolbar" role="region" aria-label="أدوات المصحف">
+        <div class="page-nav-group">
+          <button id="prevPageBtn" class="toolbar-btn" aria-label="الصفحة السابقة" title="الصفحة السابقة (سهم يمين)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+            <span class="hide-xs">السابقة</span>
+          </button>
+
+          <form id="pageJumpForm" class="page-jump-form">
+            <label for="pageInput" class="sr-only">رقم الصفحة</label>
+            <input id="pageInput" type="number" min="1" max="604" value="1" inputmode="numeric" aria-label="انتقال إلى صفحة" />
+            <span class="page-total">/ ٦٠٤</span>
+          </form>
+
+          <button id="nextPageBtn" class="toolbar-btn" aria-label="الصفحة التالية" title="الصفحة التالية (سهم يسار)">
+            <span class="hide-xs">التالية</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="tasmeeToggleBtn" class="toolbar-btn tasmee-toggle-btn" title="وضع التسميع الذكي للحفاظ (مثل ترتيل)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+            <span>تسميع</span>
+          </button>
+
+          <button id="playPageBtn" class="toolbar-primary-btn" title="تشغيل تلاوة الصفحة الحالية">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <polygon points="6,4 20,12 6,20" />
+            </svg>
+            <span>تشغيل الصفحة</span>
+          </button>
+
+          <div class="reciter-select-wrap hide-sm">
+            <label for="reciterSelectHeader" class="sr-only">اختيار القارئ</label>
+            <select id="reciterSelectHeader" class="reciter-select compact" aria-label="اختيار القارئ"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasmee' (Tarteel-style Memorization) Control Bar -->
+      <div id="tasmeeBar" class="tasmee-bar hidden" role="region" aria-label="شريط التسميع الذكي">
+        <div class="tasmee-left">
+          <button id="tasmeeMicBtn" class="tasmee-mic-btn" type="button" title="بدء أو إيقاف الميكروفون للتسميع">
+            <span id="tasmeeStatusDot" class="tasmee-dot" aria-hidden="true"></span>
+            <span id="tasmeeStatusText">اضغط للتسميع</span>
+          </button>
+
+          <div class="tasmee-stats">
+            <span id="tasmeeProgress" class="tasmee-pill">٠ / ٠ كلمة</span>
+            <span id="tasmeeMistakes" class="tasmee-pill danger-pill">٠ تنبيه</span>
+          </div>
+        </div>
+
+        <div id="tasmeeTranscript" class="tasmee-transcript" aria-live="polite">
+          ستظهر كلماتك المسموعة هنا أثناء التلاوة...
+        </div>
+
+        <div class="tasmee-actions">
+          <button id="tasmeeHintBtn" class="toolbar-btn" type="button" title="إظهار الكلمة التالية كتلميح">تلميح</button>
+          <button id="tasmeeResetBtn" class="toolbar-btn" type="button" title="إخفاء الكلمات والبدء من جديد">إعادة</button>
+          <button id="tasmeeSummaryBtn" class="toolbar-btn" type="button" title="عرض ملخص جلسة التسميع">ملخص</button>
+          <button id="tasmeeCloseBtn" class="icon-btn sm" type="button" aria-label="إغلاق وضع التسميع" title="إغلاق وضع التسميع">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mushaf Book Viewport (swipe-enabled) -->
+      <div id="mushafViewport" class="mushaf-viewport" aria-label="صفحات المصحف الشريف">
+        <!-- Floating Desktop Turn Buttons (RTL: right=prev, left=next) -->
+        <button id="turnPrevBtn" class="turn-fab right" aria-label="الصفحة السابقة" title="الصفحة السابقة">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+
+        <div class="mushaf-stage-inner">
+          <div id="mushafBook" class="mushaf-book spread" aria-live="polite"></div>
+
+          <div id="statusState" class="status-state hidden">
+            <div class="spinner"></div>
+            <p>جارٍ تحميل الصفحة...</p>
+          </div>
+        </div>
+
+        <button id="turnNextBtn" class="turn-fab left" aria-label="الصفحة التالية" title="الصفحة التالية">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="swipe-hint">اسحب يميناً أو يساراً لتقليب الصفحات • اضغط على أي آية للتفسير أو الاستماع أو الحفظ</p>
+    </main>
+  </div>
+
+  <!-- Selected Ayah Popover / Action Sheet -->
+  <div id="ayahPopover" class="ayah-popover hidden" role="dialog" aria-label="خيارات الآية">
+    <div class="popover-header">
+      <div class="popover-title-wrap">
+        <span class="popover-dot"></span>
+        <strong id="popoverTitle">سورة الفاتحة — الآية ١</strong>
+      </div>
+      <div class="popover-actions">
+        <button id="popoverPlayBtn" class="ayah-action-btn" title="استماع للآية">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <polygon points="6,4 20,12 6,20" />
+          </svg>
+          <span>استماع</span>
+        </button>
+        <button id="popoverTasmeeBtn" class="ayah-action-btn" title="بدء التسميع من هذه الآية مع إبقاء ما قبلها ظاهراً">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="23" />
+          </svg>
+          <span>تسميع من هنا</span>
+        </button>
+        <button id="popoverTafsirBtn" class="ayah-action-btn" title="التفسير الميسر">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          <span>التفسير</span>
+        </button>
+        <button id="popoverBookmarkBtn" class="ayah-action-btn" title="حفظ علامة مرجعية">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+          <span class="hide-xs">حفظ</span>
+        </button>
+        <button id="popoverCopyBtn" class="ayah-action-btn" title="نسخ الآية">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span class="hide-xs">نسخ</span>
+        </button>
+        <button id="popoverCloseBtn" class="ayah-action-btn close-x" aria-label="إغلاق" title="إغلاق">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="popoverTafsir" class="popover-tafsir hidden">
+      <div class="popover-tafsir-header">
+        <strong>التفسير / الترجمة</strong>
+        <select id="tafsirEditionSelect" class="tafsir-select" aria-label="اختيار التفسير أو الترجمة">
+          <option value="ar.muyassar">التفسير الميسر</option>
+          <option value="ar.jalalayn">تفسير الجلالين</option>
+          <option value="en.sahih">الترجمة الإنجليزية (Sahih)</option>
+        </select>
+      </div>
+      <div id="popoverTafsirText" class="popover-tafsir-text"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Audio Player -->
+  <div id="audioPlayerBar" class="audio-player hidden" role="region" aria-label="مشغل التلاوة الصوتية">
+    <div class="player-progress-wrap" id="progressBarContainer" role="slider" aria-label="شريط تقدم التلاوة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div id="progressBarFill" class="player-progress-fill"></div>
+    </div>
+
+    <div class="player-content">
+      <div class="player-track">
+        <div class="player-track-title" id="playerTrackTitle">سورة الفاتحة</div>
+        <div class="player-track-sub">
+          <span id="playerTrackAyah">الآية ١</span>
+          <span class="dot">•</span>
+          <span id="playerTimeCurrent">0:00</span> / <span id="playerTimeDuration">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <button id="playerRepeatBtn" class="icon-btn sm" aria-label="تكرار الآية" title="تكرار الآية">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9" />
+            <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+            <polyline points="7 23 3 19 7 15" />
+            <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+          </svg>
+        </button>
+
+        <button id="playerPrevBtn" class="icon-btn" aria-label="الآية السابقة" title="الآية السابقة">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <polygon points="5,5 15,12 5,19" />
+            <rect x="16" y="5" width="3" height="14" rx="1" />
+          </svg>
+        </button>
+
+        <button id="playerPlayPauseBtn" class="play-circle-btn" aria-label="تشغيل أو إيقاف مؤقت" title="تشغيل / إيقاف">
+          <svg id="playPauseIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <polygon points="7,4 20,12 7,20" />
+          </svg>
+        </button>
+
+        <button id="playerNextBtn" class="icon-btn" aria-label="الآية التالية" title="الآية التالية">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <polygon points="19,5 9,12 19,19" />
+            <rect x="5" y="5" width="3" height="14" rx="1" />
+          </svg>
+        </button>
+
+        <button id="playerCloseBtn" class="icon-btn sm" aria-label="إغلاق المشغل" title="إغلاق المشغل">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="player-reciter">
+        <label for="reciterSelectPlayer" class="sr-only">تغيير القارئ</label>
+        <select id="reciterSelectPlayer" class="reciter-select compact" aria-label="تغيير القارئ"></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Search Modal -->
+  <div id="searchModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+    <div class="modal-backdrop" data-close-modal="searchModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="searchModalTitle">البحث في القرآن الكريم</h3>
+        <button class="icon-btn" data-close-modal="searchModal" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <form id="globalSearchForm" class="search-form">
+        <input id="globalSearchInput" type="search" placeholder="اكتب كلمة أو جزءاً من آية (مثال: الصبر، الحمد)..." autocomplete="off" />
+        <button type="submit" class="primary-btn">بحث</button>
+      </form>
+      <div id="searchResultsMeta" class="search-results-meta"></div>
+      <div id="searchResults" class="modal-body search-results">
+        <div class="empty-hint">ابحث في كامل آيات القرآن الكريم دون الحاجة للتشكيل.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookmarks Modal -->
+  <div id="bookmarksModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bookmarksModalTitle">
+    <div class="modal-backdrop" data-close-modal="bookmarksModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="bookmarksModalTitle">العلامات المرجعية</h3>
+        <button class="icon-btn" data-close-modal="bookmarksModal" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="bookmarksList" class="modal-body bookmarks-list"></div>
+    </div>
+  </div>
+
+  <!-- Tasmee' Session Summary Modal -->
+  <div id="tasmeeSummaryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tasmeeSummaryTitle">
+    <div class="modal-backdrop" data-close-modal="tasmeeSummaryModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="tasmeeSummaryTitle">ملخص جلسة التسميع</h3>
+        <button class="icon-btn" data-close-modal="tasmeeSummaryModal" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="summary-stats-grid">
+          <div class="summary-stat-card primary-stat">
+            <span class="summary-stat-value" id="summaryAccuracy">100%</span>
+            <span class="summary-stat-label">الدقة</span>
+          </div>
+          <div class="summary-stat-card">
+            <span class="summary-stat-value" id="summaryWords">٠</span>
+            <span class="summary-stat-label">كلمة مُسمَّعة</span>
+          </div>
+          <div class="summary-stat-card danger-stat">
+            <span class="summary-stat-value" id="summaryMistakes">٠</span>
+            <span class="summary-stat-label">تنبيه</span>
+          </div>
+          <div class="summary-stat-card gold-stat">
+            <span class="summary-stat-value" id="summaryHints">٠</span>
+            <span class="summary-stat-label">تلميح</span>
+          </div>
+        </div>
+        <h4 class="summary-subtitle">آيات يُنصح بمراجعتها</h4>
+        <div id="summaryReviewList" class="summary-review-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
